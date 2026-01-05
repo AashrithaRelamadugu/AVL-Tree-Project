@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AVL Tree Home</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef2f3;
+}
+
+header {
+    background: #1a237e;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+h2 {
+    color: #1a237e;
+}
+
+button {
+    padding: 12px 25px;
+    margin: 10px;
+    font-size: 16px;
+    background: #1a237e;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0d47a1;
+}
+
+.buttons {
+    text-align: center;
+    margin-top: 25px;
+}
+
+#avlContent {
+    display: none;
+    margin-top: 30px;
+}
+
+ul {
+    line-height: 1.7;
+}
+
+pre {
+    background: #f4f4f4;
+    padding: 15px;
+    border-radius: 5px;
+    overflow-x: auto;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    AVL Tree Visualization Project
+</header>
+
+<div class="container">
+
+<h2>Welcome to AVL Tree</h2>
+<p>
+An <b>AVL Tree</b> is a self-balancing Binary Search Tree where the height difference
+between left and right subtrees is at most 1.
+</p>
+
+<div class="buttons">
+    <button onclick="window.location.href='avl.html'">
+        Visualize AVL Tree
+    </button>
+
+    <button onclick="toggleContent()">
+        AVL Tree – Theory & Algorithm
+    </button>
+</div>
+
+<div id="avlContent">
+
+<h2>What is an AVL Tree?</h2>
+<p>
+AVL Tree was introduced by <b>Adelson-Velsky and Landis</b>.
+It maintains balance automatically after insertions and deletions.
+</p>
+
+<h2>AVL Tree Properties</h2>
+<ul>
+    <li>Self-balancing Binary Search Tree</li>
+    <li>Balance Factor = Height(Left) − Height(Right)</li>
+    <li>Balance Factor ∈ { -1, 0, +1 }</li>
+    <li>Time Complexity: <b>O(log n)</b></li>
+</ul>
+
+<h2>AVL Rotations</h2>
+<ul>
+    <li><b>LL Rotation</b> – Left Left imbalance</li>
+    <li><b>RR Rotation</b> – Right Right imbalance</li>
+    <li><b>LR Rotation</b> – Left Right imbalance</li>
+    <li><b>RL Rotation</b> – Right Left imbalance</li>
+</ul>
+
+<h2>AVL Insertion Algorithm</h2>
+<pre>
+1. Insert the node like BST
+2. Update height of ancestors
+3. Calculate balance factor
+4. If unbalanced:
+   - LL → Right Rotation
+   - RR → Left Rotation
+   - LR → Left then Right Rotation
+   - RL → Right then Left Rotation
+</pre>
+
+<h2>AVL Deletion Algorithm</h2>
+<pre>
+1. Delete node as in BST
+2. Update height
+3. Calculate balance factor
+4. Perform required rotations
+</pre>
+
+<h2>AVL Search Algorithm</h2>
+<p>
+Searching in an AVL Tree is identical to searching in a Binary Search Tree,
+since AVL trees maintain sorted order.
+</p>
+
+<pre>
+AVL_Search(node, key)
+{
+    if node == NULL
+        return NOT FOUND
+
+    if key == node.data
+        return FOUND
+
+    else if key < node.data
+        search left subtree
+
+    else
+        search right subtree
+}
+</pre>
+
+<h3>Time Complexity</h3>
+<ul>
+    <li>Best Case: O(1)</li>
+    <li>Worst Case: O(log n)</li>
+</ul>
+
+<h2>Applications of AVL Tree</h2>
+<ul>
+    <li>Database indexing</li>
+    <li>Memory management</li>
+    <li>Search-intensive applications</li>
+</ul>
+
+</div>
+
+</div>
+
+<script>
+function toggleContent() {
+    const content = document.getElementById("avlContent");
+    content.style.display =
+        content.style.display === "none" ? "block" : "none";
+}
+</script>
+
+</body>
+</html>

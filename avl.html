@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AVL Tree Visualization</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    text-align: center;
+    margin: 0;
+}
+
+/* TOP BAR */
+.header {
+    background: #1a237e;
+    color: white;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.home-btn {
+    position: absolute;
+    left: 15px;
+    padding: 8px 14px;
+    background: white;
+    color: #1a237e;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.controls {
+    margin: 20px;
+}
+
+input, button {
+    padding: 8px;
+    font-size: 14px;
+}
+
+svg {
+    background: white;
+    border: 1px solid #ccc;
+}
+
+.node {
+    fill: #4CAF50;
+    stroke: black;
+}
+
+.search-node {
+    fill: #2196F3;
+}
+
+.text {
+    fill: white;
+    font-size: 14px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+
+.bf-text {
+    fill: black;
+    font-size: 12px;
+    text-anchor: middle;
+    font-weight: bold;
+}
+
+.line {
+    stroke: black;
+    stroke-width: 1.5;
+}
+
+#case {
+    margin-top: 10px;
+    font-weight: bold;
+    color: #d32f2f;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <button class="home-btn" onclick="window.location.href='index.html'">Home</button>
+    <h2>AVL Tree Visualization</h2>
+</div>
+
+<div class="controls">
+    <input type="number" id="value" placeholder="Enter value">
+    <button onclick="insertValue()">Insert</button>
+    <button onclick="deleteValue()">Delete</button>
+    <button onclick="searchValue()">Search</button>
+</div>
+
+<div id="case">Rotation Case: None</div>
+
+<svg id="tree" width="1200" height="520"></svg>
+
+<script>
+class Node {
+    constructor(val) {
+        this.val = val;
+        this.left = null;
+        this.right = null;
+        this.height = 1;
+    }
+}
+
+let root = null;
+let rotationCase = "None";
+let searchedValue = null;
+
+/* Utility */
+function height(n) {
+    return n ? n.height : 0;
+}
+
+function balance(n) {
+    return n ? height(n.left) - height(n.right) : 0;
+}
+
+/* Rotations */
+function rightRotate(y) {
+    let x = y.left;
+    let T2 = x.right;
+
+    x.right = y;
+    y.left = T2;
+
+    y.height = 1 + Math.max(height(y.left), height(y.right));
+    x.height = 1 + Math.max(height(x.left), height(x.right));
+
+    return x;
+}
+
+function leftRotate(x) {
+    let y = x.right;
+    let T2 = y.left;
+
+    y.left = x;
+    x.right = T2;
+
+    x.height = 1 + Math.max(height(x.left), height(x.right));
+    y.height = 1 + Math.max(height(y.left), height(y.right));
+
+    return y;
+}
+
+/* Insert */
+function insert(node, value) {
+    if (!node) return new Node(value);
+
+    if (value < node.val)
+        node.left = insert(node.left, value);
+    else if (value > node.val)
+        node.right = insert(node.right, value);
+    else
+        return node;
+
+    node.height = 1 + Math.max(height(node.left), height(node.right));
+    let bf = balance(node);
+
+    if (bf > 1 && value < node.left.val) {
+        rotationCase = "LL Rotation";
+        return rightRotate(node);
+    }
+
+    if (bf < -1 && value > node.right.val) {
+        rotationCase = "RR Rotation";
+        return leftRotate(node);
+    }
+
+    if (bf > 1 && value > node.left.val) {
+        rotationCase = "LR Rotation";
+        node.left = leftRotate(node.left);
+        return rightRotate(node);
+    }
+
+    if (bf < -1 && value < node.right.val) {
+        rotationCase = "RL Rotation";
+        node.right = rightRotate(node.right);
+        return leftRotate(node);
+    }
+
+    return node;
+}
+
+/* Delete */
+function minValueNode(node) {
+    while (node.left) node = node.left;
+    return node;
+}
+
+function deleteNode(node, value) {
+    if (!node) return node;
+
+    if (value < node.val)
+        node.left = deleteNode(node.left, value);
+    else if (value > node.val)
+        node.right = deleteNode(node.right, value);
+    else {
+        if (!node.left || !node.right)
+            node = node.left || node.right;
+        else {
+            let temp = minValueNode(node.right);
+            node.val = temp.val;
+            node.right = deleteNode(node.right, temp.val);
+        }
+    }
+
+    if (!node) return node;
+
+    node.height = 1 + Math.max(height(node.left), height(node.right));
+    let bf = balance(node);
+
+    if (bf > 1 && balance(node.left) >= 0) {
+        rotationCase = "LL Rotation";
+        return rightRotate(node);
+    }
+
+    if (bf > 1 && balance(node.left) < 0) {
+        rotationCase = "LR Rotation";
+        node.left = leftRotate(node.left);
+        return rightRotate(node);
+    }
+
+    if (bf < -1 && balance(node.right) <= 0) {
+        rotationCase = "RR Rotation";
+        return leftRotate(node);
+    }
+
+    if (bf < -1 && balance(node.right) > 0) {
+        rotationCase = "RL Rotation";
+        node.right = rightRotate(node.right);
+        return leftRotate(node);
+    }
+
+    return node;
+}
+
+/* Search */
+function search(node, value) {
+    if (!node) return false;
+    if (node.val === value) return true;
+    return value < node.val ? search(node.left, value) : search(node.right, value);
+}
+
+/* UI */
+function insertValue() {
+    rotationCase = "None";
+    searchedValue = null;
+    let val = parseInt(document.getElementById("value").value);
+    if (!isNaN(val)) root = insert(root, val);
+    drawTree();
+}
+
+function deleteValue() {
+    rotationCase = "None";
+    searchedValue = null;
+    let val = parseInt(document.getElementById("value").value);
+    if (!isNaN(val)) root = deleteNode(root, val);
+    drawTree();
+}
+
+function searchValue() {
+    let val = parseInt(document.getElementById("value").value);
+    searchedValue = search(root, val) ? val : null;
+    drawTree();
+}
+
+/* Drawing */
+function drawTree() {
+    document.getElementById("case").innerText =
+        "Rotation Case: " + rotationCase;
+
+    const svg = document.getElementById("tree");
+    svg.innerHTML = "";
+    drawNode(svg, root, 600, 60, 300);
+}
+
+function drawNode(svg, node, x, y, gap) {
+    if (!node) return;
+
+    if (node.left) {
+        drawLine(svg, x, y, x - gap, y + 90);
+        drawNode(svg, node.left, x - gap, y + 90, gap / 2);
+    }
+
+    if (node.right) {
+        drawLine(svg, x, y, x + gap, y + 90);
+        drawNode(svg, node.right, x + gap, y + 90, gap / 2);
+    }
+
+    drawCircle(svg, x, y, node);
+}
+
+function drawCircle(svg, x, y, node) {
+    // Balance Factor text (TOP)
+    const bfText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    bfText.setAttribute("x", x);
+    bfText.setAttribute("y", y - 28);
+    bfText.setAttribute("class", "bf-text");
+    bfText.textContent = "BF=" + balance(node);
+
+    // Node circle
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", x);
+    c.setAttribute("cy", y);
+    c.setAttribute("r", 20);
+    c.setAttribute("class", node.val === searchedValue ? "search-node" : "node");
+
+    // Node value
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", x);
+    t.setAttribute("y", y);
+    t.setAttribute("class", "text");
+    t.textContent = node.val;
+
+    svg.appendChild(bfText);
+    svg.appendChild(c);
+    svg.appendChild(t);
+}
+
+function drawLine(svg, x1, y1, x2, y2) {
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", x1);
+    l.setAttribute("y1", y1);
+    l.setAttribute("x2", x2);
+    l.setAttribute("y2", y2);
+    l.setAttribute("class", "line");
+    svg.appendChild(l);
+}
+</script>
+
+</body>
+</html>
